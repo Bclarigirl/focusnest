@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FocusNest</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Nunito:wght@600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind config (CDN) -->
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              primary: '#6B7AA1',
+              secondary: '#A3B18A',
+              accent1: '#FFE8D6',
+              accent2: '#E07A5F',
+              neutralLight: '#F4F4F4',
+              neutralDark: '#2F3E46',
+              task: '#6B7AA1',
+              later: '#A3B18A',
+              journal: '#E07A5F',
+              idea: '#D4A59A',
+              trash: '#999999'
+            },
+            fontFamily: {
+              sans: ['Poppins', 'system-ui', 'sans-serif'],
+              heading: ['Nunito', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .reduce-motion * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #FFE8D6;
+        color: #2F3E46;
+        transition: background-color 0.2s ease;
+      }
+      .dark body {
+        background-color: #2F3E46;
+        color: #F4F4F4;
+      }
+
+      .low-stim {
+        filter: saturate(0.75);
+      }
+
+      .focus-ring { outline: 2px solid #6B7AA1; outline-offset: 2px; }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background: #6B7AA1;
+        color: white;
+        padding: 8px;
+        z-index: 100;
+      }
+      .skip-link:focus { left: 0; }
+
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #F4F4F4; }
+      ::-webkit-scrollbar-thumb { background: #6B7AA1; border-radius: 4px; }
+      .dark ::-webkit-scrollbar-track { background: #2F3E46; }
+      .dark ::-webkit-scrollbar-thumb { background: #A3B18A; }
+    </style>
+  </head>
+
+  <body class="h-full">
+    <div id="app" class="min-h-full flex flex-col">
+      <a href="#main-content" class="skip-link">Skip to content</a>
+
+      <header class="bg-primary text-white shadow-md">
+        <div class="container mx-auto px-4 py-3">
+          <div class="flex justify-between items-center">
+            <h1 class="text-2xl font-heading font-bold">FocusNest</h1>
+
+            <nav class="hidden md:flex space-x-6">
+              <a href="#nest" class="nav-link hover:bg-opacity-20 hover:bg-white px-3 py-1 rounded-lg transition-colors duration-200" data-page="nest">
+                <span class="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                  </svg>
+                  Nest
+                </span>
+              </a>
+              <a href="#focus" class="nav-link hover:bg-opacity-20 hover:bg-white px-3 py-1 rounded-lg transition-colors duration-200" data-page="focus">
+                <span class="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                  Focus
+                </span>
+              </a>
+              <a href="#recap" class="nav-link hover:bg-opacity-20 hover:bg-white px-3 py-1 rounded-lg transition-colors duration-200" data-page="recap">
+                <span class="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                  </svg>
+                  Recap
+                </span>
+              </a>
+              <a href="#settings" class="nav-link hover:bg-opacity-20 hover:bg-white px-3 py-1 rounded-lg transition-colors duration-200" data-page="settings">
+                <span class="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94 1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                  Settings
+                </span>
+              </a>
+            </nav>
+
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none" aria-label="Open menu">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-primary pb-4 px-4">
+          <div class="flex flex-col space-y-2">
+            <a href="#nest" class="nav-link text-white px-3 py-2 rounded-lg hover:bg-opacity-20 hover:bg-white transition-colors duration-200" data-page="nest">Nest</a>
+            <a href="#focus" class="nav-link text-white px-3 py-2 rounded-lg hover:bg-opacity-20 hover:bg-white transition-colors duration-200" data-page="focus">Focus</a>
+            <a href="#recap" class="nav-link text-white px-3 py-2 rounded-lg hover:bg-opacity-20 hover:bg-white transition-colors duration-200" data-page="recap">Recap</a>
+            <a href="#settings" class="nav-link text-white px-3 py-2 rounded-lg hover:bg-opacity-20 hover:bg-white transition-colors duration-200" data-page="settings">Settings</a>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" class="flex-grow container mx-auto px-4 py-6">
+        <!-- Pages rendered by JS; markup identical to cleaned version -->
+        <div id="nest-page" class="page">
+          <div class="max-w-3xl mx-auto">
+            <h2 class="text-2xl font-heading font-bold mb-6 text-neutralDark dark:text-neutralLight">Brain Dump</h2>
+            <div class="mb-8">
+              <div class="bg-white dark:bg-neutralDark rounded-lg shadow-md p-4">
+                <textarea id="nest-input" class="w-full p-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-neutralDark dark:text-neutralLight" rows="3" placeholder="What's on your mind? Just type and dump it here..."></textarea>
+                <div class="flex justify-between items-center mt-3">
+                  <div class="text-sm text-gray-500 dark:text-gray-300">Press Enter to add</div>
+                  <button id="add-item-btn" class="bg-accent2 hover:bg-opacity-90 text-white px-4 py-2 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-accent2 focus:ring-opacity-50">Add to Nest</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <div class="flex flex-wrap items-center gap-2 mb-4">
+                <button class="sort-filter-btn active px-3 py-1 rounded-full text-sm font-medium" data-category="all">All</button>
+                <button class="sort-filter-btn px-3 py-1 rounded-full text-sm font-medium" data-category="unsorted">Unsorted</button>
+                <button class="sort-filter-btn px-3 py-1 rounded-full text-sm font-medium bg-task bg-opacity-10 text-task" data-category="task">Tasks</button>
+                <button class="sort-filter-btn px-3 py-1 rounded-full text-sm font-medium bg-later bg-opacity-10 text-later" data-category="later">Later</button>
+                <button class="sort-filter-btn px-3 py-1 rounded-full text-sm font-medium bg-journal bg-opacity-10 text-journal" data-category="journal">Journal</button>
+                <button class="sort-filter-btn px-3 py-1 rounded-full text-sm font-medium bg-idea bg-opacity-10 text-idea" data-category="idea">Ideas</button>
+                <button class="sort-filter-btn px-3 py-1 rounded-full text-sm font-medium bg-trash bg-opacity-10 text-trash" data-category="trash">Trash</button>
+              </div>
+              <div class="relative">
+                <input type="text" id="search-input" class="w-full p-2 pl-10 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-neutralDark dark:text-neutralLight" placeholder="Search items...">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-3 top-2.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+              </div>
+            </div>
+
+            <div id="nest-items-container"><div class="space-y-3"></div></div>
+          </div>
+        </div>
+
+        <div id="focus-page" class="page hidden">
+          <div class="max-w-3xl mx-auto">
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-heading font-bold text-neutralDark dark:text-neutralLight">Focus Mode</h2>
+              <button id="exit-focus-btn" class="text-accent2 hover:text-opacity-80 font-medium flex items-center focus:outline-none focus:ring-2 focus:ring-accent2 focus:ring-opacity-50 rounded-lg px-3 py-1">Exit</button>
+            </div>
+
+            <div class="bg-white dark:bg-neutralDark rounded-lg shadow-lg p-6 mb-6">
+              <div id="focus-task-text" class="text-2xl md:text-3xl font-medium mb-6 text-center px-4 py-6 rounded-lg bg-accent1 bg-opacity-30 dark:bg-opacity-20">Select a task from the Nest to focus on</div>
+
+              <div class="text-center mb-8">
+                <div id="timer-display" class="text-6xl font-bold mb-4 font-mono">25:00</div>
+                <div class="flex justify-center space-x-4">
+                  <button id="start-timer-btn" class="bg-primary hover:bg-opacity-90 text-white px-6 py-3 rounded-full text-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">Start</button>
+                  <button id="pause-timer-btn" class="hidden bg-accent2 hover:bg-opacity-90 text-white px-6 py-3 rounded-full text-lg font-medium focus:outline-none focus:ring-2 focus:ring-accent2 focus:ring-opacity-50">Pause</button>
+                  <button id="reset-timer-btn" class="hidden bg-gray-300 hover:bg-opacity-90 text-gray-700 dark:text-gray-800 px-6 py-3 rounded-full text-lg font-medium focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-opacity-50">Reset</button>
+                </div>
+              </div>
+
+              <div class="mb-6">
+                <h3 class="text-lg font-medium mb-3 text-neutralDark dark:text-neutralLight">Timer Presets</h3>
+                <div class="flex flex-wrap gap-2">
+                  <button class="timer-preset-btn bg-primary bg-opacity-10 text-primary dark:text-primary px-3 py-1 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50" data-minutes="25">25 min</button>
+                  <button class="timer-preset-btn bg-primary bg-opacity-10 text-primary dark:text-primary px-3 py-1 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50" data-minutes="50">50 min</button>
+                  <button class="timer-preset-btn bg-primary bg-opacity-10 text-primary dark:text-primary px-3 py-1 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50" data-minutes="15">15 min</button>
+                  <button class="timer-preset-btn bg-primary bg-opacity-10 text-primary dark:text-primary px-3 py-1 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50" data-minutes="5">5 min break</button>
+                  <button class="timer-preset-btn bg-primary bg-opacity-10 text-primary dark:text-primary px-3 py-1 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50" data-minutes="10">10 min break</button>
+                </div>
+              </div>
+
+              <div class="mb-6">
+                <h3 class="text-lg font-medium mb-3 text-neutralDark dark:text-neutralLight">Subtasks</h3>
+                <div class="bg-neutralLight dark:bg-gray-700 rounded-lg p-4 text-center text-gray-500 dark:text-gray-400">Subtasks feature coming soon!</div>
+              </div>
+
+              <div class="flex justify-between">
+                <button id="mark-break-btn" class="bg-secondary hover:bg-opacity-90 text-white px-4 py-2 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-opacity-50">Mark as Break</button>
+                <button id="mark-done-btn" class="bg-primary hover:bg-opacity-90 text-white px-4 py-2 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">Mark as Done</button>
+              </div>
+            </div>
+
+            <div id="break-prompt" class="hidden bg-accent1 bg-opacity-70 dark:bg-opacity-50 rounded-lg p-4 mb-6 shadow-md">
+              <div class="flex items-start">
+                <div class="flex-1">
+                  <h3 class="font-medium text-lg mb-1">Gentle Break Reminder</h3>
+                  <p class="text-sm">Take a short break to stretch and hydrate. Your eyes and body will thank you!</p>
+                </div>
+                <button id="dismiss-prompt-btn" class="ml-auto text-gray-500 hover:text-gray-700 focus:outline-none" aria-label="Dismiss break prompt">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="recap-page" class="page hidden">
+          <div class="max-w-3xl mx-auto">
+            <h2 class="text-2xl font-heading font-bold mb-6 text-neutralDark dark:text-neutralLight">Daily Recap</h2>
+
+            <div class="mb-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-medium text-neutralDark dark:text-neutralLight">Today's Summary</h3>
+                <div class="flex items-center">
+                  <button id="prev-day-btn" class="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50" aria-label="Previous day">◀</button>
+                  <span id="recap-date" class="mx-2 font-medium">Today</span>
+                  <button id="next-day-btn" class="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50" disabled aria-label="Next day">▶</button>
+                </div>
+              </div>
+              <div class="bg-white dark:bg-neutralDark rounded-lg shadow-md p-4">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                  <div class="p-3 rounded-lg bg-task bg-opacity-10">
+                    <div id="recap-tasks-count" class="text-2xl font-bold text-task">0</div>
+                    <div class="text-sm text-task">Tasks</div>
+                  </div>
+                  <div class="p-3 rounded-lg bg-journal bg-opacity-10">
+                    <div id="recap-journal-count" class="text-2xl font-bold text-journal">0</div>
+                    <div class="text-sm text-journal">Journal</div>
+                  </div>
+                  <div class="p-3 rounded-lg bg-idea bg-opacity-10">
+                    <div id="recap-ideas-count" class="text-2xl font-bold text-idea">0</div>
+                    <div class="text-sm text-idea">Ideas</div>
+                  </div>
+                  <div class="p-3 rounded-lg bg-secondary bg-opacity-10">
+                    <div id="recap-focus-mins" class="text-2xl font-bold text-secondary">0</div>
+                    <div class="text-sm text-secondary">Focus Time</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <h3 class="text-lg font-medium mb-3 text-neutralDark dark:text-neutralLight">How was your day?</h3>
+              <input type="range" id="mood-slider" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700" min="1" max="5" value="3">
+            </div>
+
+            <div class="mb-6">
+              <h3 class="text-lg font-medium mb-3 text-neutralDark dark:text-neutralLight">Completed Today</h3>
+              <div id="completed-items" class="space-y-2">
+                <div class="bg-white dark:bg-neutralDark rounded-lg shadow-sm p-4 text-center text-gray-500 dark:text-gray-400">No completed items today yet</div>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <h3 class="text-lg font-medium mb-3 text-neutralDark dark:text-neutralLight">Sorted Today</h3>
+              <div id="sorted-items" class="space-y-2">
+                <div class="bg-white dark:bg-neutralDark rounded-lg shadow-sm p-4 text-center text-gray-500 dark:text-gray-400">No items sorted today yet</div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <button id="export-recap-btn" class="bg-primary hover:bg-opacity-90 text-white px-6 py-2 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">Export Today's Data</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="settings-page" class="page hidden">
+          <div class="max-w-3xl mx-auto">
+            <h2 class="text-2xl font-heading font-bold mb-6 text-neutralDark dark:text-neutralLight">Settings</h2>
+
+            <div class="bg-white dark:bg-neutralDark rounded-lg shadow-md p-6 mb-6">
+              <div class="mb-8">
+                <h3 class="text-lg font-medium mb-4 text-neutralDark dark:text-neutralLight">Appearance</h3>
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <label for="theme-select" class="block text-sm font-medium text-neutralDark dark:text-neutralLight mb-1">Theme</label>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">Choose between light and dark mode</p>
+                    </div>
+                    <select id="theme-select" class="bg-white dark:bg-neutralDark border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent">
+                      <option value="light">Light</option>
+                      <option value="dark">Dark</option>
+                      <option value="system">System Default</option>
+                    </select>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <label class="block text-sm font-medium text-neutralDark dark:text-neutralLight mb-1">Low-Stim Mode</label>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">Reduce visual stimulation with muted colors</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" id="low-stim-toggle" class="sr-only peer">
+                      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary peer-focus:ring-opacity-50 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                    </label>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <label class="block text-sm font-medium text-neutralDark dark:text-neutralLight mb-1">Reduce Motion</label>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">Disable animations and transitions</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" id="reduce-motion-toggle" class="sr-only peer">
+                      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary peer-focus:ring-opacity-50 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-8">
+                <h3 class="text-lg font-medium mb-4 text-neutralDark dark:text-neutralLight">Typography</h3>
+                <div class="space-y-4">
+                  <div>
+                    <label for="font-size-slider" class="block text-sm font-medium text-neutralDark dark:text-neutralLight mb-1">Font Size</label>
+                    <div class="flex items-center space-x-4">
+                      <span class="text-sm text-gray-500 dark:text-gray-400">A</span>
+                      <input type="range" id="font-size-slider" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700" min="14" max="22" value="16">
+                      <span class="text-lg text-gray-500 dark:text-gray-400">A</span>
+                    </div>
+                    <div class="flex justify-between mt-1">
+                      <span class="text-xs text-gray-500 dark:text-gray-400">Small</span>
+                      <span class="text-xs text-gray-500 dark:text-gray-400">Large</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-8">
+                <h3 class="text-lg font-medium mb-4 text-neutralDark dark:text-neutralLight">Sounds</h3>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <label class="block text-sm font-medium text-neutralDark dark:text-neutralLight mb-1">Enable Sounds</label>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Play gentle sounds for notifications</p>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="sounds-toggle" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary peer-focus:ring-opacity-50 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-medium mb-4 text-neutralDark dark:text-neutralLight">Data</h3>
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <label class="block text-sm font-medium text-neutralDark dark:text-neutralLight mb-1">Export All Data</label>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">Download a backup of your FocusNest data</p>
+                    </div>
+                    <button id="export-all-btn" class="bg-primary hover:bg-opacity-90 text-white px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">Export</button>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <label class="block text-sm font-medium text-neutralDark dark:text-neutralLight mb-1">Reset All Data</label>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">Clear all items and settings</p>
+                    </div>
+                    <button id="reset-data-btn" class="bg-red-500 hover:bg-opacity-90 text-white px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50">Reset</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <div id="toast-container" class="fixed bottom-4 right-4 space-y-2 z-50"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
