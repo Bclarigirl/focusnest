@@ -4,6 +4,60 @@ import { api } from './api.js'
 // ===== debug =====
 console.log('FocusNest main loaded')
 
+// --- simple date formatter used by list rendering ---
+function formatDate(timestamp) {
+  var d = new Date(timestamp);
+  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+// --- recap nav stubs (until we build history) ---
+function showPreviousDay() {
+  showToast('Showing previous day (not implemented yet)');
+}
+function showNextDay() {
+  showToast('Showing next day (not implemented yet)');
+}
+
+function handleKeyboardShortcuts(e) {
+  const active = document.activeElement;
+  if (!active) return;
+  const tag = active.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+  if (e.key === 'Delete' && active.dataset && active.dataset.id) {
+    categorizeItem(active.dataset.id, 'trash');
+  }
+}
+
+// --- recap export stub (wired to the "Export Today's Data" button) ---
+function exportRecapData() {
+  try {
+    // Grab today's items the same way renderRecap does
+    var today = new Date(); today.setHours(0,0,0,0);
+    var start = today.getTime();
+    var completedToday = state.items.filter(function (i) { return i.done && i.createdAt >= start; });
+    var sortedToday = state.items.filter(function (i) { return i.category && i.category !== 'trash' && !i.done && i.createdAt >= start; });
+
+    var payload = {
+      date: new Date().toISOString().slice(0,10),
+      completed: completedToday,
+      sorted: sortedToday,
+      focusMinutes: state.settings.focusMinutesToday || 0
+    };
+
+    var uri = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(payload, null, 2));
+    var name = 'focusnest-recap-' + payload.date + '.json';
+    var a = document.createElement('a');
+    a.setAttribute('href', uri);
+    a.setAttribute('download', name);
+    a.click();
+    showToast('Exported today\'s recap');
+  } catch (e) {
+    console.error(e);
+    showToast('Could not export recap');
+  }
+}
+
 // ----- category styles -----
 const categoryPillClasses = {
   task: 'inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-task bg-opacity-10 text-task',
@@ -32,7 +86,7 @@ const categories = {
 const mockItems = [
   { id: '1', text: 'Finish project proposal', createdAt: Date.now() - 86400000, category: 'task', done: true },
   { id: '2', text: 'Research new design trends', createdAt: Date.now() - 43200000, category: 'later' },
-  { id: '3', text: "Write about today's learnings", createdAt: Date.now() - 21600000, category: 'journal' },
+  { id: '3', text: 'Write about today\'s learnings', createdAt: Date.now() - 21600000, category: 'journal' },
   { id: '4', text: 'App that helps with focus', createdAt: Date.now() - 10800000, category: 'idea' },
   { id: '5', text: 'Old notes from last month', createdAt: Date.now() - 172800000, category: 'trash' },
   { id: '6', text: 'Schedule meeting with team', createdAt: Date.now(), category: 'task' },
@@ -123,10 +177,63 @@ const elements = {
 
 const darkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null
 
+function showToast(message) {
+  console.log('Toast:', message);
+  if (elements.toastContainer) {
+    var toast = document.createElement('div');
+    toast.className = 'bg-gray-800 text-white px-4 py-2 rounded mb-2 transition-opacity duration-300';
+    toast.textContent = message;
+    elements.toastContainer.appendChild(toast);
+    setTimeout(function() {
+      if (toast.parentNode) {
+        toast.style.opacity = '0';
+        setTimeout(function() {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 300);
+      }
+    }, 3000);
+  }
+}
+
+function renderUI() {
+  // Initialize the main UI components
+  renderNestItems()
+  updateTimerDisplay()
+  applySettings()
+  console.log('UI rendered successfully')
+}
+
+function exportAllData() {
+  try {
+    var uri = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+    var name = 'focusnest-all-data-' + new Date().toISOString().slice(0,10) + '.json';
+    var a = document.createElement('a');
+    a.setAttribute('href', uri);
+    a.setAttribute('download', name);
+    a.click();
+    showToast('All data exported');
+  } catch (e) {
+    console.error(e);
+    showToast('Could not export data');
+  }
+}
+
+function resetData() {
+  if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+    localStorage.removeItem('focusNestState');
+    location.reload();
+  }
+}
+
 // ---------- init ----------
 async function init() {
   loadState()
   setupEventListeners()
+  console.log('listeners wired:', {
+    navLinks: document.querySelectorAll('.nav-link').length,
+    addBtn: !!elements.addItemBtn,
+    nestInput: !!elements.nestInput
+  });
 
   // try to hydrate from API; fall back to local
   console.log('calling api.getItems() …')
@@ -213,6 +320,7 @@ function applySettings() {
     btn.classList.toggle('active', btn.getAttribute('data-category') === state.settings.filter)
   }
 }
+
 function setupEventListeners() {
   elements.navLinks.forEach(function (link) {
     link.addEventListener('click', function (e) {
@@ -292,6 +400,7 @@ function setupEventListeners() {
 
   document.addEventListener('keydown', handleKeyboardShortcuts)
 }
+
 function showPage(page) {
   Object.values(elements.pages).forEach(function (p) { if (p) p.classList.add('hidden') })
   if (elements.pages[page]) elements.pages[page].classList.remove('hidden')
@@ -391,7 +500,7 @@ function createNestItemElement(item) {
   if (item.category) {
     var cat = categories[item.category];
     var pill = document.createElement('div');
-    pill.className = categoryPill[item.category];
+    pill.className = categoryPillClasses[item.category];
     pill.textContent = cat.icon + ' ' + cat.name;
     meta.appendChild(pill);
   }
@@ -407,7 +516,7 @@ function createNestItemElement(item) {
       if (key === 'trash' && !item.category) return;
       var cat = categories[key];
       var btn = document.createElement('button');
-      btn.className = 'category-btn ' + categoryBtn[key];
+      btn.className = 'category-btn ' + categoryBtnClasses[key];
       btn.setAttribute('data-category', key);
       btn.innerHTML = cat.icon + ' ' + cat.name;
       btn.addEventListener('click', function () { categorizeItem(item.id, key); });
@@ -451,7 +560,7 @@ function createNestItemElement(item) {
     actions.appendChild(unsortBtn);
 
     var trashBtn = document.createElement('button');
-    trashBtn.className = categoryBtn.trash;
+    trashBtn.className = categoryBtnClasses.trash;
     trashBtn.innerHTML = '🗑️ Trash';
     trashBtn.addEventListener('click', function () { categorizeItem(item.id, 'trash'); });
     actions.appendChild(trashBtn);
@@ -617,18 +726,53 @@ function renderRecap() {
   elements.completedItems.innerHTML = ''
   if (completedToday.length) completedToday.forEach(function (i) { elements.completedItems.appendChild(createRecapItemElement(i)) })
   else {
-    var empty = document.createElement('div'); empty.className = 'bg-white dark:bg-neutralDark rounded-lg shadow-sm p-4 text-center text-gray-500 dark:text-gray-400'; empty.textContent = 'No completed items today yet'; elements.completedItems.appendChild(empty)
+    var empty = document.createElement('div'); 
+    empty.className = 'bg-white dark:bg-neutralDark rounded-lg shadow-sm p-4 text-center text-gray-500 dark:text-gray-400'; 
+    empty.textContent = 'No completed items today yet'; 
+    elements.completedItems.appendChild(empty)
   }
 
   elements.sortedItems.innerHTML = ''
   if (sortedToday.length) sortedToday.forEach(function (i) { elements.sortedItems.appendChild(createRecapItemElement(i)) })
   else {
-    var empty2 = document.createElement('div'); empty2.className = 'bg-white dark:bg-neutralDark rounded-lg shadow-sm p-4 text-center text-gray-500 dark:text-gray-400'; empty2.textContent = 'No items sorted today yet'; elements.sortedItems.appendChild(empty2)
+    var empty2 = document.createElement('div'); 
+    empty2.className = 'bg-white dark:bg-neutralDark rounded-lg shadow-sm p-4 text-center text-gray-500 dark:text-gray-400'; 
+    empty2.textContent = 'No items sorted today yet'; 
+    elements.sortedItems.appendChild(empty2)
   }
 }
+
 function createRecapItemElement(item) {
   var el = document.createElement('div')
   el.className = 'bg-white dark:bg-neutralDark rounded-lg shadow-sm p-4 flex justify-between items-center'
-  var text = document.createElement('div'); text.textContent = item.text; el.appendChild(text)
-  var meta = document.createElement('div'); meta.className = 'flex items-center'
+  
+  var text = document.createElement('div'); 
+  text.textContent = item.text; 
+  el.appendChild(text)
+  
+  var meta = document.createElement('div'); 
+  meta.className = 'flex items-center gap-2'
+  
+  if (item.category) {
+    var cat = categories[item.category];
+    var pill = document.createElement('div');
+    pill.className = categoryPillClasses[item.category];
+    pill.textContent = cat.icon + ' ' + cat.name;
+    meta.appendChild(pill);
+  }
+  
+  var date = document.createElement('div');
+  date.className = 'text-sm text-gray-500 dark:text-gray-400';
+  date.textContent = formatDate(item.createdAt);
+  meta.appendChild(date);
+  
+  el.appendChild(meta);
+  return el;
+}
+
+// Initialize when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
 }
