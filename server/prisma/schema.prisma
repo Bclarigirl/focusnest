@@ -7,20 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Category {
-  task
-  later
-  journal
-  idea
-  trash
-}
-
 model Item {
-  id         String    @id @default(cuid())
+  id         String   @id @default(cuid())
   text       String
-  category   Category?
-  done       Boolean   @default(false)
-  break      Boolean   @default(false)
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  category   String?           // plain string; validated in code
+  done       Boolean  @default(false)
+  break      Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }

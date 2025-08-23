@@ -1,5 +1,5 @@
 import type { Express } from 'express'
-import type { PrismaClient, Category } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
 const CategoryEnum = z.enum(['task', 'later', 'journal', 'idea', 'trash'])
